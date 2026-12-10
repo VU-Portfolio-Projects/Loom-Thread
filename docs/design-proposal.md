@@ -148,4 +148,7 @@ the order page all say so.
    `vercel schedules invoke nightly-restock` ran and logged, then `npm run test:live` (the browser suite against
    the production address) passed.
 
+Not yet deployed: commit `bcaa051` (pg `sslmode=verify-full`), which only removes a security warning pg logs at
+error level on each cold start; behaviour is identical. It goes out with the next deploy.
+
 Production needs only `DATABASE_URL` (set by the Neon integration) and `SITE_URL`. No secrets of its own.

@@ -1,7 +1,7 @@
 import "server-only";
 import { attachDatabasePool } from "@vercel/functions";
 import { Pool } from "pg";
-import { env } from "./env";
+import { env, strictSsl } from "./env";
 
 const globalForDb = globalThis as unknown as { __loomPool?: Pool };
 
@@ -13,8 +13,9 @@ const globalForDb = globalThis as unknown as { __loomPool?: Pool };
  */
 export function shopDb(): Pool {
   if (globalForDb.__loomPool) return globalForDb.__loomPool;
-  const pool = new Pool({ connectionString: env().DATABASE_URL, max: 5 });
+  const pool = new Pool({ connectionString: strictSsl(env().DATABASE_URL), max: 5 });
   attachDatabasePool(pool);
   globalForDb.__loomPool = pool;
   return pool;
 }
+

@@ -18,3 +18,14 @@ export function env(): z.infer<typeof schema> {
   cached = parsed.data;
   return cached;
 }
+
+/**
+ * Neon's URLs say `sslmode=require`, which pg 8 already treats as full
+ * certificate verification but warns about on every cold start. Saying
+ * `verify-full` keeps the same behaviour without the warning.
+ */
+export function strictSsl(url: string) {
+  const u = new URL(url);
+  if (u.searchParams.get("sslmode") === "require") u.searchParams.set("sslmode", "verify-full");
+  return u.toString();
+}

@@ -34,3 +34,11 @@ describe("delivery estimates", () => {
     expect(deliveryEstimate("012345")).toBeNull();
   });
 });
+
+describe("database URL", () => {
+  it("asks for full certificate checks instead of the ambiguous sslmode=require", async () => {
+    const { strictSsl } = await import("@/lib/env");
+    expect(strictSsl("postgres://u:p@db.example/x?sslmode=require&channel_binding=require")).toBe("postgres://u:p@db.example/x?sslmode=verify-full&channel_binding=require");
+    expect(strictSsl("postgres://u:p@127.0.0.1:5445/loom")).toBe("postgres://u:p@127.0.0.1:5445/loom");
+  });
+});

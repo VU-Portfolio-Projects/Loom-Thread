@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BuyBox } from "@/components/BuyBox";
@@ -7,6 +8,8 @@ import { SAREES, sareeBySlug, weaveById } from "@/lib/catalog";
 import { rupees } from "@/lib/filters";
 import { SITE_URL } from "@/lib/site";
 
+// Product pages are built once, at build time, and served as static HTML; live stock is fetched in the browser.
+export const dynamic = "force-static";
 export const dynamicParams = false;
 export function generateStaticParams() {
   return SAREES.map((s) => ({ slug: s.slug }));
@@ -55,19 +58,35 @@ export default async function SareePage({ params }: { params: Promise<{ slug: st
           <div>
             <SareeArt pattern={s.pattern} id={`pdp-${s.slug}`} view="pallu" label="The pallu" />
           </div>
+          <p className="art-note">Drawn from the saree's pattern (body, border, pallu, motif and zari), not photographed.</p>
         </div>
         <div>
           <nav className="crumbs" aria-label="Breadcrumb">
-            <a href="/sarees">Sarees</a> / <a href={`/sarees?weave=${w.id}`}>{w.name}</a>
+            <Link href="/sarees">Sarees</Link> / <Link href={`/sarees?weave=${w.id}`}>{w.name}</Link>
           </nav>
           <h1 className="display">{s.name}</h1>
           <div className="price">{rupees(s.pricePaise)}</div>
           <p className="price-note">Includes GST. {s.pricePaise >= 5_000_00 ? "Free shipping." : "Free shipping on orders over ₹5,000."}</p>
           <BuyBox slug={s.slug} />
-          <p className="story">{s.story}</p>
-          <p className="story-by">
-            Woven by {s.weaver} in {w.place}, over {s.daysToWeave} days.
-          </p>
+          <section className="selvedge" aria-labelledby="maker-h">
+            <h2 id="maker-h" className="who">
+              Woven by {s.weaver}
+            </h2>
+            <div className="where">
+              {w.place}, {w.state}
+            </div>
+            <p className="story">{s.story}</p>
+            <div className="days">
+              <span className="days-label">
+                {s.daysToWeave} days on the loom
+              </span>
+              <div className="ticks" aria-hidden>
+                {Array.from({ length: s.daysToWeave }, (_, i) => (
+                  <i key={i} />
+                ))}
+              </div>
+            </div>
+          </section>
           <dl className="facts">
             <dt>Weave</dt>
             <dd>
@@ -82,8 +101,10 @@ export default async function SareePage({ params }: { params: Promise<{ slug: st
             <dt>Care</dt>
             <dd>{s.fabric === "Cotton" ? "Hand wash cold, separately for the first two washes. Dry in shade." : "Dry clean only. Store folded in muslin, and refold every few months so creases don't set."}</dd>
           </dl>
-          <h2 style={{ fontSize: 18, fontStretch: "112%", marginBottom: 6 }}>About {w.name}</h2>
-          <p style={{ margin: 0, color: "var(--ink-2)" }}>{w.about}</p>
+          <div className="about-weave">
+            <h2>About {w.name}</h2>
+            <p>{w.about}</p>
+          </div>
         </div>
       </div>
       {related.length > 0 && (

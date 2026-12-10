@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { deliveryEstimate } from "@/lib/delivery";
 import { useAvailability, useBag } from "./Bag";
@@ -37,7 +38,7 @@ export function BuyBox({ slug }: { slug: string }) {
         </div>
       ) : (
         <div className="unique">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--indigo)" strokeWidth="2" aria-hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
             <circle cx="12" cy="12" r="9" />
             <path d="M12 7v10" />
           </svg>
@@ -49,9 +50,9 @@ export function BuyBox({ slug }: { slug: string }) {
       )}
       {inBag ? (
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <a className="btn" href="/bag">
+          <Link className="btn" href="/bag">
             In your bag: check out
-          </a>
+          </Link>
           <button className="btn btn-line" onClick={() => bag.remove(slug)}>
             Remove
           </button>
@@ -71,7 +72,7 @@ export function BuyBox({ slug }: { slug: string }) {
             Check delivery
           </button>
         </form>
-        <p aria-live="polite">{estimate ?? " "}</p>
+        <p aria-live="polite">{estimate}</p>
       </div>
     </div>
   );

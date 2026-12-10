@@ -359,3 +359,6 @@ export const COLOURS: Array<{ name: ColourFamily; hex: string }> = [
   { name: "White", hex: "#EFEBDF" },
   { name: "Brown", hex: "#8C3B2A" },
 ];
+
+/** The three most recently added pieces, tagged "New" on tiles. */
+export const NEWEST = new Set([...SAREES].sort((a, b) => b.addedOn.localeCompare(a.addedOn)).slice(0, 3).map((s) => s.slug));

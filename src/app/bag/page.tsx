@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAvailability, useBag } from "@/components/Bag";
 import { SareeArt } from "@/components/SareeArt";
 import { SAREES, weaveById } from "@/lib/catalog";
 import { deliveryEstimate } from "@/lib/delivery";
 import { rupees } from "@/lib/filters";
+
+const HOLD_MS = 10 * 60_000;
 
 const STATES = ["Andhra Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"];
 const FREE_SHIPPING = 5_000_00;
@@ -35,16 +39,25 @@ export default function BagPage() {
     document.title = step === "pay" ? "Payment | Loom & Thread" : "Your bag | Loom & Thread";
   }, [step]);
 
-  if (!bag.ready) return <div className="wrap page" aria-busy="true" />;
+  if (!bag.ready)
+    return (
+      <div className="wrap page" aria-busy="true">
+        <h1 className="display">Your bag</h1>
+        <div className="skeleton" aria-hidden>
+          <div />
+          <div />
+        </div>
+      </div>
+    );
 
   if (items.length === 0 && step !== "pay") {
     return (
       <div className="wrap page">
         <h1 className="display">Your bag is empty</h1>
         <p style={{ maxWidth: "48ch" }}>Every saree here is the only one of its kind, so if you see one you love, add it before someone else does.</p>
-        <a className="btn" href="/sarees">
+        <Link className="btn" href="/sarees">
           Browse sarees
-        </a>
+        </Link>
       </div>
     );
   }
@@ -52,10 +65,15 @@ export default function BagPage() {
   return (
     <div className="wrap page">
       <h1 className="display">{step === "bag" ? "Your bag" : step === "details" ? "Delivery details" : "Payment"}</h1>
-      <ol className="vh">
-        <li aria-current={step === "bag" ? "step" : undefined}>Bag</li>
-        <li aria-current={step === "details" ? "step" : undefined}>Details</li>
-        <li aria-current={step === "pay" ? "step" : undefined}>Payment</li>
+      <ol className="steps" aria-label="Checkout steps">
+        {(["bag", "details", "pay"] as const).map((k, i) => {
+          const at = ["bag", "details", "pay"].indexOf(step);
+          return (
+            <li key={k} aria-current={step === k ? "step" : undefined} data-state={i < at ? "done" : i === at ? "current" : "todo"}>
+              {k === "bag" ? "Bag" : k === "details" ? "Delivery" : "Payment"}
+            </li>
+          );
+        })}
       </ol>
       <div className="two">
         <div>
@@ -71,13 +89,13 @@ export default function BagPage() {
                 const st = status[s.slug];
                 return (
                   <div className="line" key={s.slug}>
-                    <a className="art" href={`/sarees/${s.slug}`} aria-hidden tabIndex={-1}>
+                    <Link className="art" href={`/sarees/${s.slug}`} aria-hidden tabIndex={-1}>
                       <SareeArt pattern={s.pattern} id={`bag-${s.slug}`} label="" />
-                    </a>
+                    </Link>
                     <div>
-                      <a className="name" href={`/sarees/${s.slug}`}>
+                      <Link className="name" href={`/sarees/${s.slug}`}>
                         {s.name}
-                      </a>
+                      </Link>
                       <div className="meta">
                         {weaveById(s.weave).name}, woven by {s.weaver}
                       </div>
@@ -89,7 +107,7 @@ export default function BagPage() {
                         </button>
                       </div>
                     </div>
-                    <div style={{ fontWeight: 650, fontVariantNumeric: "tabular-nums", textDecoration: st && st !== "available" ? "line-through" : undefined }}>{rupees(s.pricePaise)}</div>
+                    <div className={`amount${st && st !== "available" ? " struck" : ""}`}>{rupees(s.pricePaise)}</div>
                   </div>
                 );
               })}
@@ -220,7 +238,7 @@ function Details({ slugs, onBack, onHeld }: { slugs: string[]; onBack: () => voi
         </select>
         {errors.state && <span className="err">{errors.state}</span>}
       </div>
-      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+      <div className="actions">
         <button className="btn" type="submit" disabled={busy}>
           {busy ? "Holding your pieces…" : "Continue to payment"}
         </button>
@@ -240,6 +258,7 @@ function Pay({ hold, onDone, onExpired }: { hold: Hold; onDone: () => void; onEx
   const [left, setLeft] = useState(() => Date.parse(hold.holdExpiresAt) - Date.now());
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const router = useRouter();
   useEffect(() => {
     const t = setInterval(() => setLeft(Date.parse(hold.holdExpiresAt) - Date.now()), 1000);
     return () => clearInterval(t);
@@ -247,6 +266,17 @@ function Pay({ hold, onDone, onExpired }: { hold: Hold; onDone: () => void; onEx
   const expired = left <= 0;
   const mm = Math.max(0, Math.floor(left / 60_000));
   const ss = String(Math.max(0, Math.floor((left % 60_000) / 1000))).padStart(2, "0");
+  // The ticking clock is silent for screen readers; they hear it at 2 minutes, 1 minute and 30 seconds instead.
+  const [announce, setAnnounce] = useState("");
+  const said = useRef(new Set<number>());
+  useEffect(() => {
+    for (const mark of [120_000, 60_000, 30_000]) {
+      if (left <= mark && left > mark - 5_000 && !said.current.has(mark)) {
+        said.current.add(mark);
+        setAnnounce(mark >= 60_000 ? `${mark / 60_000} minute${mark === 60_000 ? "" : "s"} left on your hold.` : "30 seconds left on your hold.");
+      }
+    }
+  }, [left]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -257,7 +287,7 @@ function Pay({ hold, onDone, onExpired }: { hold: Hold; onDone: () => void; onEx
       const body = await res.json();
       if (res.ok) {
         onDone();
-        window.location.assign(`/order/${hold.orderId}`);
+        router.push(`/order/${hold.orderId}`);
         return;
       }
       setError(body.error?.message ?? "Payment didn't go through. Nothing was charged.");
@@ -284,11 +314,17 @@ function Pay({ hold, onDone, onExpired }: { hold: Hold; onDone: () => void; onEx
 
   return (
     <form className="form" onSubmit={submit} noValidate>
-      <div className="alert info" aria-live="off">
+      <div className={`alert info hold${left < 120_000 ? " low" : ""}`}>
         <b>
-          Your pieces are held for <span className="timer">{mm}:{ss}</span>
+          Your pieces are held for <span className="timer" data-testid="hold-timer">{mm}:{ss}</span>
         </b>
-        Order {hold.number}. Nobody else can buy them while you pay.
+        <div className="thread" aria-hidden>
+          <span style={{ transform: `scaleX(${Math.max(0, Math.min(1, left / HOLD_MS))})` }} />
+        </div>
+        <span>Order {hold.number}. Nobody else can buy them while you pay.</span>
+        <span className="vh" aria-live="polite">
+          {announce}
+        </span>
       </div>
       {error && (
         <div className="alert" role="alert">

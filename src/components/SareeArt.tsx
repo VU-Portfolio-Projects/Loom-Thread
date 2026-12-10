@@ -88,7 +88,7 @@ export function SareeArt({ pattern: p, id, view = "drape", label }: { pattern: P
   const gold = p.zari ? p.accent : p.border;
   const uid = `${id}-${view}`;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} preserveAspectRatio="xMidYMid slice" style={{ display: "block", width: "100%", height: "100%" }}>
+    <svg viewBox={`0 0 ${W} ${H}`} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })} preserveAspectRatio="xMidYMid slice" style={{ display: "block", width: "100%", height: "100%" }}>
       <defs>
         {motifTile(p.motif, p.accent, `${uid}-m`, k)}
         {motifTile(p.motif === "plain" ? "stripes" : p.motif, p.accent, `${uid}-pm`, k * 0.62)}

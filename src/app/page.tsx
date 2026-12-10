@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { SareeArt } from "@/components/SareeArt";
 import { LiveGrid } from "@/components/LiveGrid";
+import { Ledger } from "@/components/Ledger";
 import { SAREES, WEAVES } from "@/lib/catalog";
 
 const RACK = ["kanjivaram-vermilion-temple", "pochampally-indigo-ikat", "chanderi-mint-gold-butis", "banarasi-rose-paisley", "jamdani-charcoal-red", "gadwal-saffron-silk-border"];
@@ -18,19 +20,20 @@ export default function Home() {
               Sarees from twelve weaving clusters, from Kanchipuram to Phulia. Every piece is the only one of its kind, and comes with the name of the person who
               wove it and how long it took.
             </p>
-            <a className="btn" href="/sarees">
+            <Link className="btn" href="/sarees">
               Browse all {SAREES.length} sarees
-            </a>
+            </Link>
           </div>
-          <div className="rack" aria-label="Featured sarees">
+          <nav className="rack" aria-label="Featured sarees">
             {rack.map((s) => (
-              <a key={s.slug} href={`/sarees/${s.slug}`} aria-label={s.name}>
-                <SareeArt pattern={s.pattern} id={`rack-${s.slug}`} label={s.name} />
-              </a>
+              <Link key={s.slug} href={`/sarees/${s.slug}`} aria-label={s.name}>
+                <SareeArt pattern={s.pattern} id={`rack-${s.slug}`} label="" />
+              </Link>
             ))}
-          </div>
+          </nav>
         </div>
       </section>
+      <Ledger />
 
       <div className="wrap">
         <section className="section" aria-labelledby="new-h">
@@ -41,9 +44,9 @@ export default function Home() {
               </h2>
               <p>The latest pieces. Once one sells, it's gone; we don't make it again.</p>
             </div>
-            <a className="textlink" href="/sarees">
+            <Link className="textlink" href="/sarees">
               See everything
-            </a>
+            </Link>
           </div>
           <LiveGrid items={newest} />
         </section>
@@ -59,7 +62,7 @@ export default function Home() {
           </div>
           <div className="weaves">
             {WEAVES.map((w) => (
-              <a key={w.id} className="weave" href={`/sarees?weave=${w.id}`}>
+              <Link key={w.id} className="weave" href={`/sarees?weave=${w.id}`}>
                 <h3>{w.name}</h3>
                 <span>
                   {w.place}, {w.state}
@@ -67,7 +70,7 @@ export default function Home() {
                 <span>
                   {count(w.id)} piece{count(w.id) === 1 ? "" : "s"}
                 </span>
-              </a>
+              </Link>
             ))}
           </div>
         </section>

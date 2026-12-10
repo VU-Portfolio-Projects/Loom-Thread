@@ -35,9 +35,8 @@ export function Listing() {
   ];
 
   const facet = <K extends "weave" | "fabric" | "occasion">(key: K, title: string, options: Array<[string, string]>) => (
-    <fieldset className="facet" style={{ border: 0, padding: 0, margin: 0 }}>
-      <legend className="vh">{title}</legend>
-      <h2 aria-hidden>{title}</h2>
+    <fieldset className="facet">
+      <legend className="facet-title">{title}</legend>
       <ul>
         {options.map(([value, label]) => {
           const n = (counts[key] as Record<string, number>)[value] ?? 0;
@@ -66,7 +65,9 @@ export function Listing() {
         {facet("weave", "Weave", WEAVES.map((w) => [w.id, w.name]))}
         {facet("fabric", "Fabric", FABRICS.map((x) => [x, x]))}
         <div className="facet">
-          <h2 id="colour-h">Colour</h2>
+          <h2 id="colour-h" className="facet-title">
+            Colour
+          </h2>
           <div className="swatches" role="group" aria-labelledby="colour-h">
             {COLOURS.map((c) => {
               const n = counts.colour[c.name] ?? 0;
@@ -87,8 +88,8 @@ export function Listing() {
           </div>
         </div>
         {facet("occasion", "Occasion", OCCASIONS.map((x) => [x, x]))}
-        <div className="facet">
-          <h2>Price</h2>
+        <fieldset className="facet">
+          <legend className="facet-title">Price</legend>
           <ul>
             {[null, ...PRICE_STEPS].map((p) => (
               <li key={String(p)}>
@@ -99,7 +100,7 @@ export function Listing() {
               </li>
             ))}
           </ul>
-        </div>
+        </fieldset>
       </aside>
 
       <div>
@@ -123,7 +124,7 @@ export function Listing() {
             )}
           </div>
           <div style={{ display: "flex", gap: 8 }}>
-            <button className="btn btn-line filters-toggle" aria-expanded={open} aria-controls="filters" onClick={() => setOpen((v) => !v)} style={{ minHeight: 40 }}>
+            <button className="btn btn-line filters-toggle" aria-expanded={open} aria-controls="filters" onClick={() => setOpen((v) => !v)} style={{ minHeight: 44 }}>
               {open ? "Hide filters" : `Filters${chips.length ? ` (${chips.length})` : ""}`}
             </button>
             <label className="vh" htmlFor="sort">

@@ -1,11 +1,12 @@
 node_modules/
 .next/
-data/*.db*
+data/
 next-env.d.ts
 *.tsbuildinfo
+test-results/
+playwright-report/
 
-
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+# Secrets and local settings
+.vercel
+.env*
+!.env.example

@@ -28,3 +28,9 @@ test("the nightly restock cannot be called from outside", async ({ request }) =>
   const res = await request.post("/api/restock");
   expect(res.ok()).toBe(false);
 });
+
+test("the listing is in the static HTML too, not only after JavaScript runs", async ({ request }) => {
+  const html = await (await request.get("/sarees")).text();
+  expect(html).toContain("All sarees");
+  expect(html.match(/href="\/sarees\/[a-z-]+"/g)?.length).toBeGreaterThanOrEqual(20);
+});

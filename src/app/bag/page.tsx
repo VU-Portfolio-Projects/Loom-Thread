@@ -35,8 +35,17 @@ export default function BagPage() {
   const [step, setStep] = useState<Step>("bag");
   const [hold, setHold] = useState<Hold | null>(null);
 
+  const heading = useRef<HTMLHeadingElement>(null);
+  const first = useRef(true);
   useEffect(() => {
     document.title = step === "pay" ? "Payment | Loom & Thread" : "Your bag | Loom & Thread";
+    // Each step starts at the top, with focus on its heading, so phone and screen-reader users land in the right place.
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0 });
+    heading.current?.focus();
   }, [step]);
 
   if (!bag.ready)
@@ -64,7 +73,7 @@ export default function BagPage() {
 
   return (
     <div className="wrap page">
-      <h1 className="display">{step === "bag" ? "Your bag" : step === "details" ? "Delivery details" : "Payment"}</h1>
+      <h1 className="display" ref={heading} tabIndex={-1} style={{ outline: "none" }}>{step === "bag" ? "Your bag" : step === "details" ? "Delivery details" : "Payment"}</h1>
       <ol className="steps" aria-label="Checkout steps">
         {(["bag", "details", "pay"] as const).map((k, i) => {
           const at = ["bag", "details", "pay"].indexOf(step);

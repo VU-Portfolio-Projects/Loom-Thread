@@ -16,6 +16,7 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(page.getByTestId("ledger-available")).not.toHaveText("–");
       await shot("home", false);
       await page.goto("/sarees?fabric=Silk");
+      await expect(page.getByRole("button", { name: "Remove filter: Silk" })).toBeVisible();
       await shot("listing", false);
       await page.goto("/sarees/kanjivaram-vermilion-temple");
       await shot("product");

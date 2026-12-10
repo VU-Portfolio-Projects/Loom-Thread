@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Listing } from "@/components/Listing";
+import { Listing, ListingView } from "@/components/Listing";
 
 export const metadata: Metadata = {
   title: "All handloom sarees",
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function SareesPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<ListingView query="" />}>
       <Listing />
     </Suspense>
   );

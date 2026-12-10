@@ -8,11 +8,21 @@ import { LiveGrid } from "./LiveGrid";
 
 const inr = new Intl.NumberFormat("en-IN");
 
+/** Reads the filters from the URL. Wrap in <Suspense> with `<ListingView query="" />` as the fallback. */
 export function Listing() {
   const params = useSearchParams();
+  return <ListingView query={params.toString()} />;
+}
+
+/**
+ * The listing for a given query. Rendered with an empty query at build time,
+ * so /sarees is static, indexable HTML with every saree on it; the browser then
+ * applies whatever filters are in the URL.
+ */
+export function ListingView({ query }: { query: string }) {
   const router = useRouter();
   const pathname = usePathname();
-  const f = useMemo(() => parseFilters(new URLSearchParams(params.toString())), [params]);
+  const f = useMemo(() => parseFilters(new URLSearchParams(query)), [query]);
   const results = useMemo(() => apply(SAREES, f), [f]);
   const counts = useMemo(() => facetCounts(SAREES, f), [f]);
   const [open, setOpen] = useState(false);

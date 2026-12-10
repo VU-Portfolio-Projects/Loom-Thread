@@ -1,15 +1,17 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SareeArt } from "@/components/SareeArt";
 import { sareeBySlug } from "@/lib/catalog";
 import { rupees } from "@/lib/filters";
-import { publicOrder, shopDb } from "@/lib/shop";
+import { shopDb } from "@/lib/db";
+import { ORDER_RETENTION_HOURS, publicOrder } from "@/lib/shop";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Your order", robots: { index: false } };
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
-  const o = publicOrder(shopDb(), (await params).id);
+  const o = await publicOrder(shopDb(), (await params).id);
   if (!o) notFound();
   const paid = o.status === "paid";
   return (
@@ -18,7 +20,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       {paid ? (
         <div className="alert ok" role="status">
           <b>Order {o.number} is confirmed.</b>
-          We'll ship it from Hyderabad within two days{o.delivery ? `, and it should reach ${o.city} ${o.delivery.minDays}–${o.delivery.maxDays} days after that` : ""}. A receipt is on its way to your email.
+          We'll ship it from Hyderabad within two days{o.delivery ? `, and it should reach ${o.city} ${o.delivery.minDays}–${o.delivery.maxDays} days after that` : ""}. 
         </div>
       ) : (
         <div className="alert" role="status">
@@ -37,7 +39,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                   <div className="name">{i.name}</div>
                   {s && <div className="meta">Woven by {s.weaver} over {s.daysToWeave} days</div>}
                 </div>
-                <div style={{ fontWeight: 650 }}>{rupees(i.pricePaise)}</div>
+                <div className="amount">{rupees(i.pricePaise)}</div>
               </div>
             );
           })}
@@ -55,9 +57,13 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <span>{paid ? "Paid" : "Total"}</span>
             <span>{rupees(o.totalPaise)}</span>
           </div>
-          <a className="btn btn-line btn-block" href="/sarees">
+          <p className="note" style={{ margin: 0 }}>
+            This was a demo purchase. {paid ? "Your saree is off the rack for everyone until 3:00 IST tonight, when the demo shop restocks so the next visitor can try. " : ""}This page and
+            the details you typed are deleted within {ORDER_RETENTION_HOURS * 2} hours.
+          </p>
+          <Link className="btn btn-line btn-block" href="/sarees">
             Keep browsing
-          </a>
+          </Link>
         </aside>
       </div>
     </div>

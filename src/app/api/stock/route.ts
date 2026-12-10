@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { availability, shopDb } from "@/lib/shop";
+import { shopDb } from "@/lib/db";
+import { availability } from "@/lib/shop";
 
 export const dynamic = "force-dynamic";
 
-export function GET(req: NextRequest) {
+export async function GET(req: NextRequest) {
   const slugs = (req.nextUrl.searchParams.get("slugs") ?? "").split(",").filter(Boolean).slice(0, 60);
-  return NextResponse.json({ status: availability(shopDb(), slugs) }, { headers: { "cache-control": "no-store" } });
+  return NextResponse.json({ status: await availability(shopDb(), slugs) }, { headers: { "cache-control": "no-store" } });
 }
